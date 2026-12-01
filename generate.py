@@ -167,8 +167,11 @@ def check(day, corpus_all):
             err.append('缺字段 %s' % k)
     if err:
         return err
-    if len(day['theme']) > 60:
-        err.append('theme 超过 60 字')
+    if len(day['theme']) > 40:
+        err.append('theme 超过 40 字，要写成标题不是一句话叙述')
+    for w in ('讲解', '梳理', '考点', '内容', '本文', '今天', '这一份'):
+        if w in day['theme']:
+            err.append('theme 出现叙述词「%s」，要写成标题' % w)
     if len(day['sz']) != 3:
         err.append('sz 必须 3 条')
     if len(day['ll'].get('qs', [])) != 5:
@@ -228,7 +231,7 @@ SYS = """你是行测政治理论的命题人，给考生写每天的背诵内�
 def build_prompt(name, kws, paras, dt, prev_names):
     body = '\n'.join('%s｜%s｜%s' % (p['no'], p['src'], p['t']) for p in paras)
     schema = """{
- "theme": "陈述句，写清今天讲什么，28 到 45 字",
+ "theme": "主题词加冒号加落点，例如「加快农业农村现代化：提升农业综合生产能力」，12 到 30 字。写成标题，不写讲解、梳理、考点、内容、本文这类叙述词",
  "sz": [
   {"t": "提法名，20 字内", "s": "出处 · 文件与日期", "f": "从原文逐字抄的连续段落，50 到 160 字，不加自己的话", "k": "哪个词会被换掉、换成什么，60 到 90 字", "m": "要点，20 到 34 字，不写格言"}
  ],
